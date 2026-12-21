@@ -274,6 +274,7 @@ def swap_status(hardware, swap, dgtype):
     used = size_to_string(swap['used'], 'k')
     total = size_to_string(swap['tot'], 'k')
     cached = size_to_string(swap['cached'], 'k')
+    summary = f'{used}/{total} (Cached {cached})'
     # Build list of keys
     values = [
         KeyValue(key='Use', value=used),
@@ -290,7 +291,7 @@ def swap_status(hardware, swap, dgtype):
     # Make swap diagnostic status
     d_swap = DiagnosticStatus(
         name=f'jetson_stats/{dgtype}/swap',
-        message=f'{used}/{total} (Cached {cached})',
+        message=summary,
         hardware_id=hardware,
         values=values)
     return d_swap
