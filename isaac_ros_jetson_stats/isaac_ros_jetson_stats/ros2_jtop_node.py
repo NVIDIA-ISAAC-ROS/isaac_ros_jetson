@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: NVIDIA CORPORATION & AFFILIATES
-# Copyright (c) 2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -21,6 +21,8 @@
 #
 # SPDX-License-Identifier: MIT
 
+import sys
+
 from diagnostic_msgs.msg import DiagnosticArray
 from isaac_ros_jetson_stats.utils import (board_status,
                                           cpu_status,
@@ -37,6 +39,7 @@ from isaac_ros_jetson_stats.utils import (board_status,
 from isaac_ros_jetson_stats_services.srv import Fan, JetsonClocks, NVPModel
 import jtop
 import rclpy
+import rclpy.logging
 from rclpy.node import Node
 
 
@@ -213,13 +216,15 @@ def main(args=None):
         jtop_publisher = JTOPPublisher()
         rclpy.spin(jtop_publisher)
     except jtop.JtopException as e:
-        print(e)
+        rclpy.logging.get_logger('jtop').error(f'Error starting jtop: {e}')
+        return 1
     except (KeyboardInterrupt, SystemExit):
         jtop_publisher.destroy_node()
     finally:
         rclpy.shutdown()
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
 # EOF
